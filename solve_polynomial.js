@@ -1,12 +1,10 @@
 const fs = require('fs');
 
-
 function parseBigInt(str, base) {
     const digits = '0123456789abcdefghijklmnopqrstuvwxyz';
     let result = 0n;
     const bigBase = BigInt(base);
 
-    // Process the string from left to right, building the BigInt value.
     for (const char of str.toLowerCase()) {
         const digitValue = BigInt(digits.indexOf(char));
         if (digitValue < 0n || digitValue >= bigBase) {
@@ -17,31 +15,26 @@ function parseBigInt(str, base) {
     return result;
 }
 
-
 function findPolynomialCoefficients(roots) {
+    let coeffs = [1n];
 
-    let coefficients = [1n];
     for (const root of roots) {
-        const degree = coefficients.length - 1;
-        const newCoefficients = new Array(degree + 2).fill(0n);
+        const degree = coeffs.length - 1;
+        const newCoeffs = new Array(degree + 2).fill(0n);
 
-        for (let i = 0; i < coefficients.length; i++) {
-            newCoefficients[i] += coefficients[i];
+        for (let i = 0; i < coeffs.length; i++) {
+            newCoeffs[i] -= root * coeffs[i];
         }
 
-        
-        for (let i = 0; i < coefficients.length; i++) {
-            newCoefficients[i + 1] -= root * coefficients[i];
+        for (let i = 0; i < coeffs.length; i++) {
+            newCoeffs[i + 1] += coeffs[i];
         }
         
-        coefficients = newCoefficients;
+        coeffs = newCoeffs;
     }
     
-
-    return coefficients.reverse();
+    return coeffs;
 }
-
-
 
 function main() {
     const args = process.argv.slice(2);
@@ -86,11 +79,11 @@ function main() {
     console.log("-----------------------------------------");
     console.log("Calculated Polynomial Coefficients:");
     console.log("-----------------------------------------");
-    for (let i = 0; i < coefficients.length; i++) {
-        const power = coefficients.length - 1 - i;
-        console.log(`c_${power} (Coefficient of x^${power}):`);
+    for (let i = coefficients.length - 1; i >= 0; i--) {
+        console.log(`c_${i} (Coefficient of x^${i}):`);
         console.log(`${coefficients[i].toString()}\n`);
     }
 }
 
 main();
+
